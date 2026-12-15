@@ -16,7 +16,7 @@ on:
       helm-version:
         # renovate: datasource=github-releases depName=helm/helm
         type: string
-        default: v3.22.1
+        default: v3.22.2
       registry:
         type: string
         default: oci://ghcr.io/lightwebinc/charts
