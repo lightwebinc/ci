@@ -23,7 +23,7 @@ jobs:
 | `govulncheck.yml` | govulncheck on the host toolchain |
 | `codeql-go.yml` | CodeQL for Go (skips on private repositories) |
 | `gh-release.yml` | GitHub release with generated notes for a tag |
-| `image-publish.yml` | build the Dockerfile at git tag `v<tag>` and push to GHCR (`dry-run` builds only) |
+| `image-publish.yml` | build the Dockerfile at git tag `v<tag>` and push to GHCR with provenance and an SBOM, then sign the digest with cosign (`dry-run` builds only); see below |
 | `helm-lint.yml` | `helm lint`, then render the defaults, every `ci/*.yaml` scenario (with optional `.expect` assertions and `.args` extra flags) and every `examples/*.yaml`; every `ci/reject/*.yaml` must fail to render |
 | `helm-release.yml` | package a chart and push it to the OCI registry (`dry-run` packages only) |
 | `ansible-lint.yml` | yamllint and ansible-lint |
@@ -51,6 +51,40 @@ installed on those repositories with Contents read. Each job mints its own
 token, read-only and limited to the listed repositories, which is revoked when
 the job ends; GOPRIVATE names only those modules, so public modules still come
 through the proxy and the checksum database.
+
+The job that calls `image-publish.yml` MUST grant `id-token: write`, whatever
+`sign` is set to and on a dry run too. A reusable workflow cannot hold a
+permission its caller did not grant, so without it the run is refused at
+startup:
+
+```yaml
+jobs:
+  publish:
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    uses: lightwebinc/ci/.github/workflows/image-publish.yml@<sha> # vX.Y.Z
+    with:
+      tag: ${{ inputs.tag }}
+```
+
+Its defaults are the cautious ones, and a caller opts in to the rest:
+
+| input | default | set it when |
+|---|---|---|
+| `latest` | `false` | the release should also move the `latest` tag |
+| `platforms` | `linux/amd64` | the Dockerfile cross-compiles (`FROM --platform=$BUILDPLATFORM` build stage, `GOOS`/`GOARCH` from `TARGETOS`/`TARGETARCH`): then `linux/amd64,linux/arm64` builds natively, with no emulator |
+| `sign` | `true` | `false` in a private repository, see below |
+
+A keyless signature is recorded in the public Sigstore transparency log, and
+its certificate names the calling repository and its workflow. A private
+repository should set `sign: false` unless it accepts those names being
+public. Provenance and the SBOM stay in the registry and are attached either
+way.
+
+[docs/verify-images.md](docs/verify-images.md) shows how to verify a
+published image and read its provenance and SBOM.
 
 Every workflow takes a `runs-on` input (runner labels as JSON) so a private
 repository can keep its jobs on self-hosted runners. Triggers, schedules,

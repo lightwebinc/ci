@@ -3,6 +3,24 @@
 # The caller owns the manual trigger and its RELEASE confirmation. The image is
 # built from refs/tags/v<tag>, so publishing fails when that git tag does not
 # exist: push the tag first. dry-run builds the same tree and pushes nothing.
+#
+# The pushed image carries BuildKit provenance (SLSA, mode=max) and an SPDX
+# SBOM, and its digest is signed with cosign, keyless, through GitHub OIDC.
+# docs/verify-images.md shows how to check an image.
+#
+# The calling job MUST grant `id-token: write`, whatever `sign` is set to and
+# on a dry run too: a reusable workflow cannot hold a permission its caller
+# did not grant, and the run is refused at startup without it.
+#
+#   jobs:
+#     publish:
+#       permissions:
+#         contents: read
+#         packages: write
+#         id-token: write
+#       uses: <owner>/ci/.github/workflows/image-publish.yml@<sha> # vX.Y.Z
+#       with:
+#         tag: ${{ inputs.tag }}
 name: image-publish
 
 on:
@@ -24,13 +42,31 @@ on:
         description: GitHub Environment gating the push ("" for none)
         type: string
         default: production
+      platforms:
+        description: >-
+          target platforms, comma-separated. Add linux/arm64 only when the
+          Dockerfile's build stage is FROM --platform=$BUILDPLATFORM and
+          cross-compiles to TARGETOS/TARGETARCH: no emulator is installed
+        type: string
+        default: linux/amd64
       latest:
         description: also move the latest tag
+        type: boolean
+        default: false
+      sign:
+        description: >-
+          sign the pushed digest with cosign. The signature goes to the public
+          Sigstore transparency log with the repository and workflow names in
+          it: set false where those names are not public
         type: boolean
         default: true
       dry-run:
         type: boolean
         default: false
+    outputs:
+      digest:
+        description: digest of the pushed image index ("" on a dry run)
+        value: ${{ jobs.publish.outputs.digest }}
 
 permissions:
   contents: read
@@ -42,6 +78,9 @@ jobs:
     permissions:
       contents: read
       packages: write
+      id-token: write # cosign keyless signing (GitHub OIDC)
+    outputs:
+      digest: ${{ steps.digest.outputs.digest }}
     env:
       IMAGE: ghcr.io/${{ github.repository_owner }}/${{ inputs.image || github.event.repository.name }}
     steps:
@@ -61,14 +100,43 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and push
+        id: build
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
-          platforms: linux/amd64
+          platforms: ${{ inputs.platforms }}
           push: ${{ !inputs.dry-run }}
-          provenance: false
+          provenance: mode=max
+          # SBOM generator pinned by digest. To bump: take the latest release
+          # of docker/buildkit-syft-scanner and the index digest of that tag
+          # (docker buildx imagetools inspect docker/buildkit-syft-scanner:<ver>),
+          # and change version and digest together.
+          sbom: generator=docker/buildkit-syft-scanner:1.13.0@sha256:a190379321cf51fba8c284a1834555b55e7bf58d577d574db23370461defc430
           tags: |
             ${{ env.IMAGE }}:${{ inputs.tag }}
             ${{ inputs.latest && format('{0}:latest', env.IMAGE) || '' }}
           build-args: |
             VERSION=${{ inputs.tag }}
+
+      - name: Pushed digest
+        id: digest
+        if: ${{ !inputs.dry-run }}
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          case "$DIGEST" in
+            sha256:*) echo "digest=$DIGEST" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::the build reported no image digest"; exit 1 ;;
+          esac
+          echo "$IMAGE@$DIGEST" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        if: ${{ !inputs.dry-run && inputs.sign }}
+
+      # Signs the digest, never a tag: the signature covers the image index,
+      # and so every platform image and the provenance and SBOM attached to it.
+      - name: Sign
+        if: ${{ !inputs.dry-run && inputs.sign }}
+        env:
+          DIGEST: ${{ steps.digest.outputs.digest }}
+        run: cosign sign --yes "$IMAGE@$DIGEST"
