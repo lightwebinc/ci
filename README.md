@@ -46,15 +46,36 @@ token, read-only and limited to the listed repositories, which is revoked when
 the job ends; GOPRIVATE names only those modules, so public modules still come
 through the proxy and the checksum database.
 
-`image-publish.yml` needs `id-token: write` on the calling job, next to
-`packages: write`, for the keyless signature. Its defaults are the cautious
-ones, and a caller opts in to the rest:
+The job that calls `image-publish.yml` MUST grant `id-token: write`, whatever
+`sign` is set to and on a dry run too. A reusable workflow cannot hold a
+permission its caller did not grant, so without it the run is refused at
+startup:
+
+```yaml
+jobs:
+  publish:
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    uses: lightwebinc/ci/.github/workflows/image-publish.yml@<sha> # vX.Y.Z
+    with:
+      tag: ${{ inputs.tag }}
+```
+
+Its defaults are the cautious ones, and a caller opts in to the rest:
 
 | input | default | set it when |
 |---|---|---|
 | `latest` | `false` | the release should also move the `latest` tag |
 | `platforms` | `linux/amd64` | the Dockerfile cross-compiles (`FROM --platform=$BUILDPLATFORM` build stage, `GOOS`/`GOARCH` from `TARGETOS`/`TARGETARCH`): then `linux/amd64,linux/arm64` builds natively, with no emulator |
-| `sign` | `true` | `false` where the repository name must not appear in the public Sigstore transparency log |
+| `sign` | `true` | `false` in a private repository, see below |
+
+A keyless signature is recorded in the public Sigstore transparency log, and
+its certificate names the calling repository and its workflow. A private
+repository should set `sign: false` unless it accepts those names being
+public. Provenance and the SBOM stay in the registry and are attached either
+way.
 
 [docs/verify-images.md](docs/verify-images.md) shows how to verify a
 published image and read its provenance and SBOM.

@@ -6,9 +6,21 @@
 #
 # The pushed image carries BuildKit provenance (SLSA, mode=max) and an SPDX
 # SBOM, and its digest is signed with cosign, keyless, through GitHub OIDC.
-# The calling job must grant `id-token: write` next to `packages: write`, with
-# sign off as well: a reusable workflow cannot hold a permission its caller
-# did not grant. docs/verify-images.md shows how to check an image.
+# docs/verify-images.md shows how to check an image.
+#
+# The calling job MUST grant `id-token: write`, whatever `sign` is set to and
+# on a dry run too: a reusable workflow cannot hold a permission its caller
+# did not grant, and the run is refused at startup without it.
+#
+#   jobs:
+#     publish:
+#       permissions:
+#         contents: read
+#         packages: write
+#         id-token: write
+#       uses: <owner>/ci/.github/workflows/image-publish.yml@<sha> # vX.Y.Z
+#       with:
+#         tag: ${{ inputs.tag }}
 name: image-publish
 
 on:
@@ -95,7 +107,11 @@ jobs:
           platforms: ${{ inputs.platforms }}
           push: ${{ !inputs.dry-run }}
           provenance: mode=max
-          sbom: true
+          # SBOM generator pinned by digest. To bump: take the latest release
+          # of docker/buildkit-syft-scanner and the index digest of that tag
+          # (docker buildx imagetools inspect docker/buildkit-syft-scanner:<ver>),
+          # and change version and digest together.
+          sbom: generator=docker/buildkit-syft-scanner:1.13.0@sha256:a190379321cf51fba8c284a1834555b55e7bf58d577d574db23370461defc430
           tags: |
             ${{ env.IMAGE }}:${{ inputs.tag }}
             ${{ inputs.latest && format('{0}:latest', env.IMAGE) || '' }}

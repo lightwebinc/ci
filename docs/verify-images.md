@@ -46,8 +46,14 @@ cosign verify "$IMAGE@$DIGEST" \
 | `--certificate-github-workflow-repository` | the run belonged to the repository that owns the image. Without it, any repository that calls the shared workflow would pass |
 
 cosign exits non-zero when no signature matches. On success it prints the
-certificate claims, among them the source commit
-(`githubWorkflowSha`) and the trigger.
+certificate claims.
+
+The commit and ref in the certificate (`githubWorkflowSha`,
+`githubWorkflowRef`) are those of the run that was started in the calling
+repository, normally the head of its default branch at that moment. They are
+not necessarily the commit of the release tag the image was built from. The
+signature proves who published the digest; for the source that was built,
+read the provenance in step 3.
 
 An image published with `sign: false` has no signature and fails this step.
 
@@ -68,6 +74,12 @@ docker buildx imagetools inspect "$IMAGE@$DIGEST" --format '{{json .SBOM}}'
 For a multi-platform image both are keyed by platform (`linux/amd64`,
 `linux/arm64`).
 
+The provenance is where the built source is recorded: the build ran on a
+checkout of the release tag, and BuildKit notes that checkout's git remote
+and commit in the provenance metadata (`vcs`), next to the Dockerfile, the
+build arguments (`VERSION`) and the digests of the base images. Compare that
+commit with the release tag in the repository.
+
 An SBOM can go straight to a scanner, for example:
 
 ```sh
@@ -79,7 +91,13 @@ docker buildx imagetools inspect "$IMAGE@$DIGEST" \
 
 - The tag lists extra `unknown/unknown` entries next to the platforms: those
   are the attestation manifests, not broken images.
-- cosign stores the signature next to the image as a referrer of the digest.
-  Deleting it removes the signature, not the image.
+- cosign 3 stores the signature as a Sigstore bundle in a small OCI manifest
+  whose `subject` is the image digest. On a registry with the OCI referrers
+  API that manifest is found through the API. On a registry without it,
+  cosign's registry library keeps an index of such manifests under a tag
+  named after the image digest, `sha256-<hex>` (no `.sig` suffix; that was
+  the older cosign format), and that tag shows up in the tag list. Which of
+  the two GHCR does is to be confirmed on the first signed publish. Either
+  way, deleting that manifest or tag removes the signature, not the image.
 - The signature is recorded in the public Sigstore transparency log, with the
   repository and workflow names in the certificate.
