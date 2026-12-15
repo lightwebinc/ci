@@ -1,0 +1,36 @@
+# Fails when the caller's go.mod pins a sibling module at a version older than
+# the engine requires. Run it after a checkout, before a release is built.
+# See docs/pin-check.md.
+name: pin-check
+description: Fail when go.mod pins of sibling modules trail the engine's go.mod
+
+inputs:
+  go-mod:
+    description: path of the go.mod to check
+    default: go.mod
+  engine-repository:
+    description: the repository whose go.mod sets the versions (public)
+    default: lightwebinc/overlay-engine
+  engine-ref:
+    description: branch, tag or commit of the engine to compare against
+    default: main
+  prefix:
+    description: only modules under this path are compared
+    default: github.com/lightwebinc/
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        GO_MOD: ${{ inputs.go-mod }}
+        ENGINE_REPOSITORY: ${{ inputs.engine-repository }}
+        ENGINE_REF: ${{ inputs.engine-ref }}
+        PREFIX: ${{ inputs.prefix }}
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        engine="${RUNNER_TEMP}/pin-check-engine.go.mod"
+        curl -fsSL --retry 3 -o "${engine}" \
+          "https://raw.githubusercontent.com/${ENGINE_REPOSITORY}/${ENGINE_REF}/go.mod"
+        python3 "${ACTION_PATH}/pin_check.py" "${GO_MOD}" "${engine}" --prefix "${PREFIX}"

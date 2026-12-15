@@ -30,11 +30,17 @@ jobs:
 | `terraform.yml` | terraform init, validate and fmt per directory, plus a trivy config scan |
 | `workflow-lint.yml` | actionlint (with shellcheck) and zizmor over the caller's workflows; a zizmor finding of medium severity or above fails |
 
+## Actions
+
+| action | what it does |
+|---|---|
+| `pin-check` | fails a release when the caller's `go.mod` pins a sibling module below the version the engine requires; see [docs/pin-check.md](docs/pin-check.md) |
+
 This repository's own workflows (not for callers):
 
 | workflow | what it runs |
 |---|---|
-| `self-test.yml` | `workflow-lint.yml` over this repository, build + vet of `gopipe`, and the license generator's tests |
+| `self-test.yml` | `workflow-lint.yml` over this repository, build + vet of `gopipe`, and the tests of the license generator and `pin-check` |
 | `release.yml` | on a `v*.*.*` tag, calls `gh-release.yml` |
 | `scorecard.yml` | OpenSSF Scorecard, weekly and on branch protection changes |
 
