@@ -28,8 +28,8 @@ jobs:
           persist-credentials: false
       - name: actionlint
         env:
-          # renovate: datasource=docker depName=rhysd/actionlint
-          IMAGE: rhysd/actionlint:1.7.12
+          # renovate: datasource=docker depName=ghcr.io/lightwebinc/mirror/rhysd/actionlint
+          IMAGE: ghcr.io/lightwebinc/mirror/rhysd/actionlint:1.7.12
         run: docker run --rm -v "$PWD:/repo" -w /repo "$IMAGE" -color
       - name: zizmor
         env:
