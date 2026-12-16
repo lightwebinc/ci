@@ -2,9 +2,9 @@
 # ghcr.io/<owner>/mirror/<name>:<tag>, every platform, so builds pull from
 # GitHub Packages and not from Docker Hub. The source is Google's Docker Hub
 # cache (mirror.gcr.io) first, Docker Hub itself second. The copy carries an
-# index annotation naming this repository, which links the package to it, so
-# it is public as this repository is. The platform manifests are copied
-# unchanged. See docs/mirror.md.
+# index annotation naming this repository, which links the package to it; a
+# new package's visibility is checked after its first copy. The platform
+# manifests are copied unchanged. See docs/mirror.md.
 name: mirror
 
 on:
@@ -48,7 +48,7 @@ jobs:
           set -u
           dest="ghcr.io/${OWNER,,}/mirror"
           failed=0
-          while read -r img; do
+          while read -r img || [ -n "$img" ]; do
             case "$img" in ''|'#'*) continue ;; esac
             case "$img" in */*) path="$img" ;; *) path="library/$img" ;; esac
             done=""
@@ -66,8 +66,12 @@ jobs:
               failed=1
               continue
             fi
-            digest=$(docker buildx imagetools inspect "$dest/$img" --format '{{json .Manifest.Digest}}')
-            echo "$img <- $done: $dest/$img@${digest//\"/}" | tee -a "$GITHUB_STEP_SUMMARY"
+            if ! digest=$(docker buildx imagetools inspect "$dest/$img" --format '{{json .Manifest.Digest}}'); then
+              echo "::error::$img: copied, but its digest could not be read"
+              failed=1
+              continue
+            fi
+            echo "$img <- $done: $dest/$img@${digest//\"/}" | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
           done < mirror/images.txt
           exit "$failed"
       - name: logout

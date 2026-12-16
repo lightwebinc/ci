@@ -19,8 +19,11 @@ Docker Hub problem delays a copy, never a build.
   Hub second.
 - The copy keeps the platform manifests unchanged. It adds one index
   annotation, `org.opencontainers.image.source`, which links the package to
-  this repository, so it is public as this repository is. The index digest
-  therefore differs from Docker Hub's; the per-platform digests match.
+  this repository. The index digest therefore differs from Docker Hub's;
+  the per-platform digests match.
+- A new package may start private: after its first copy, make it public in
+  the organization's package settings, or the public repositories' builds
+  cannot pull it.
 
 ## Using it
 
