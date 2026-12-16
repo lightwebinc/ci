@@ -11,3 +11,12 @@ node:26
 node:24.18.0-alpine3.24
 ubuntu:24.04
 rhysd/actionlint:1.7.12
+golang:1.27
+alpine:3.25
+debian:13-slim
+debian:bookworm-slim
+python:3.12-slim
+golangci/golangci-lint:v2.13.2-alpine
+golangci/golangci-lint:v2.16.0-alpine
+moby/buildkit:v0.35.2
+tonistiigi/binfmt:qemu-v10.2.3
