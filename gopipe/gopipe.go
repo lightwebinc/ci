@@ -46,10 +46,10 @@ import (
 // Pinned toolchain. Each line carries a renovate annotation so the dependency
 // updater bumps it here and nowhere else.
 const (
-	// renovate: datasource=docker depName=golang
-	GoImage = "golang:1.27.5-alpine"
-	// renovate: datasource=docker depName=golangci/golangci-lint
-	LintImage = "golangci/golangci-lint:v2.16.0-alpine"
+	// renovate: datasource=docker depName=ghcr.io/lightwebinc/mirror/golang
+	GoImage = "ghcr.io/lightwebinc/mirror/golang:1.27.5-alpine"
+	// renovate: datasource=docker depName=ghcr.io/lightwebinc/mirror/golangci/golangci-lint
+	LintImage = "ghcr.io/lightwebinc/mirror/golangci/golangci-lint:v2.16.0-alpine"
 	// The govulncheck pin tracks the Go toolchain in both directions: a
 	// release built against older x/tools cannot read newer export data and
 	// crashes instead of scanning. Re-check it on every toolchain bump.
