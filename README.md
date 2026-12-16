@@ -30,6 +30,10 @@ jobs:
 | `terraform.yml` | terraform init, validate and fmt per directory, plus a trivy config scan |
 | `workflow-lint.yml` | actionlint (with shellcheck) and zizmor over the caller's workflows; a zizmor finding of medium severity or above fails |
 
+Base images: builds pull Go, Node and the other upstream images from
+`ghcr.io/lightwebinc/mirror/`, copied daily by `mirror.yml`
+([docs/mirror.md](docs/mirror.md)).
+
 ## Actions
 
 | action | what it does |
