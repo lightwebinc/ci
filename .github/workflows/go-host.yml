@@ -34,6 +34,10 @@ on:
       race:
         type: boolean
         default: true
+      test-timeout:
+        description: go test -timeout for each package (Go's default is 10m)
+        type: string
+        default: 10m
       licences-check:
         description: run scripts/gen-third-party-licenses.py . --check
         type: boolean
@@ -138,7 +142,8 @@ jobs:
         env:
           RACE: ${{ inputs.race && '-race' || '' }}
           BUILD_TAGS: ${{ inputs.build-tags }}
-        run: go test ${RACE:+"$RACE"} -tags "$BUILD_TAGS" ./...
+          TEST_TIMEOUT: ${{ inputs.test-timeout }}
+        run: go test ${RACE:+"$RACE"} -timeout "$TEST_TIMEOUT" -tags "$BUILD_TAGS" ./...
       - name: third-party licenses are current
         if: inputs.licences-check && matrix.goos == 'linux'
         run: python3 scripts/gen-third-party-licenses.py . --check
