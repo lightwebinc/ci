@@ -51,6 +51,8 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: ${{ github.event.repository.name }}/go.mod
+          # No Actions cache on our own runners: the Go caches stay on the runner's disk, and the upload saturates the uplink.
+          cache: ${{ !contains(inputs.runs-on, 'self-hosted') }}
 
       - name: Use the sibling shared module
         if: inputs.common
