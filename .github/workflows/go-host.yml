@@ -80,6 +80,8 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: ${{ inputs.go-version }}
+          # No Actions cache on our own runners: the Go caches stay on the runner's disk, and the upload saturates the uplink.
+          cache: ${{ !contains(inputs.runs-on, 'self-hosted') }}
       # Private modules: a token minted for this job only, Contents read on
       # exactly the listed repositories, revoked when the job ends. git reads
       # it through a job-scoped config (the runner's own ~/.gitconfig is not
@@ -162,6 +164,8 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: ${{ inputs.go-version }}
+          # No Actions cache on our own runners: the Go caches stay on the runner's disk, and the upload saturates the uplink.
+          cache: ${{ !contains(inputs.runs-on, 'self-hosted') }}
       # Private modules: a token minted for this job only, Contents read on
       # exactly the listed repositories, revoked when the job ends. git reads
       # it through a job-scoped config (the runner's own ~/.gitconfig is not
