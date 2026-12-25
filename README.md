@@ -5,6 +5,8 @@ and the Dagger pipeline package for the Go services. Each tool and action is
 pinned here once, so a version bump is one change in this repository and an
 ordinary dependency update everywhere else.
 
+![Repositories call the shared workflows in ci and Go services import its pipeline package; ci provides Go, release and lint workflows](docs/figures/shared-ci.svg)
+
 ## Reusable workflows
 
 Call them from a job with `uses:`, pinned to a commit SHA with the release in a

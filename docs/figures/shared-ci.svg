@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
+  <title id="t">ci: shared CI workflows and the Dagger pipeline package</title>
+  <desc id="d">Repositories call the reusable workflows in ci from their own jobs, pinned to a commit, and Go services import the gopipe pipeline package. ci provides workflows for Go checks, for releases and for linting charts, playbooks, Terraform and workflows. Each tool and action is pinned in ci once.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#9aa3b5"/>
+    </marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#5b93f5"/>
+    </marker>
+    <style>
+      .box { fill: #14171e; stroke: #4a5366; stroke-width: 1.5; }
+      .node { fill: #0b1426; stroke: #5b93f5; stroke-width: 1.5; }
+      .key { fill: #2f6fde; }
+      .h { font-size: 15px; font-weight: 650; fill: #eef1f7; }
+      .s { font-size: 12.5px; fill: #b4bccb; }
+      .w { font-size: 15px; font-weight: 650; fill: #ffffff; }
+      .wb { font-size: 12px; font-weight: 500; fill: #ffffff; }
+      .lab { font-size: 12px; fill: #b4bccb; }
+      .line { stroke: #9aa3b5; stroke-width: 1.6; fill: none; }
+      .plane { stroke: #5b93f5; stroke-width: 2.4; fill: none; }
+    </style>
+  </defs>
+  <rect width="960" height="400" fill="#000000"/>
+
+  <!-- callers -->
+  <rect class="box" x="24" y="53" width="190" height="86" rx="12"/>
+  <text class="h" x="40" y="83">Repositories</text>
+  <text class="s" x="40" y="103">jobs call a workflow,</text>
+  <text class="s" x="40" y="120">pinned to a commit</text>
+
+  <rect class="box" x="24" y="261" width="190" height="86" rx="12"/>
+  <text class="h" x="40" y="291">Go services</text>
+  <text class="s" x="40" y="311">ci/main.go holds only</text>
+  <text class="s" x="40" y="328">its configuration</text>
+
+  <path class="line" d="M214 96H242V180H266" marker-end="url(#a)"/>
+  <path class="line" d="M214 304H242V220H266" marker-end="url(#a)"/>
+  <text class="lab" x="254" y="100">uses:</text>
+  <text class="lab" x="254" y="308">imports gopipe</text>
+
+  <!-- this repository -->
+  <rect class="key" x="270" y="150" width="200" height="100" rx="12"/>
+  <text class="w" x="286" y="182">ci</text>
+  <text class="wb" x="286" y="205">reusable workflows and</text>
+  <text class="wb" x="286" y="222">a Dagger pipeline package</text>
+
+  <path class="line" d="M470 200H556" marker-end="url(#a)"/>
+  <path class="line" d="M515 200V78H556" marker-end="url(#a)"/>
+  <path class="line" d="M515 200V322H556" marker-end="url(#a)"/>
+
+  <!-- what it provides -->
+  <rect class="box" x="560" y="40" width="380" height="76" rx="12"/>
+  <text class="h" x="576" y="68">Go workflows</text>
+  <text class="s" x="576" y="88">the Dagger pipeline or host build, vet, race tests,</text>
+  <text class="s" x="576" y="104">lint, license checks, govulncheck and CodeQL</text>
+
+  <rect class="box" x="560" y="162" width="380" height="76" rx="12"/>
+  <text class="h" x="576" y="190">Release workflows</text>
+  <text class="s" x="576" y="210">a GitHub release, a signed container image</text>
+  <text class="s" x="576" y="226">with provenance and an SBOM, a Helm chart</text>
+
+  <rect class="box" x="560" y="284" width="380" height="76" rx="12"/>
+  <text class="h" x="576" y="312">Lint workflows</text>
+  <text class="s" x="576" y="332">Helm charts, Ansible, Terraform</text>
+  <text class="s" x="576" y="348">and the caller's own workflows</text>
+
+  <text class="lab" x="24" y="388">Each tool and action is pinned here once: a version bump is one change here and a dependency update everywhere else.</text>
+</svg>
