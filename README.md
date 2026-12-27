@@ -15,7 +15,7 @@ comment:
 ```yaml
 jobs:
   ci:
-    uses: lightwebinc/ci/.github/workflows/go-dagger.yml@<sha> # v0.7.1
+    uses: lightwebinc/ci/.github/workflows/go-dagger.yml@<sha> # vX.Y.Z
 ```
 
 | workflow | what it runs |
@@ -93,7 +93,9 @@ way.
 published image and read its provenance and SBOM.
 
 Every workflow takes a `runs-on` input (runner labels as JSON) so a private
-repository can keep its jobs on self-hosted runners. Triggers, schedules,
+repository can keep its jobs on self-hosted runners. With `self-hosted` among
+the labels, `go-host.yml`, `govulncheck.yml` and `codeql-go.yml` leave the
+Actions cache of `setup-go` off: the Go caches stay on the runner's disk. Triggers, schedules,
 permissions and anything specific to one repository stay in the calling
 workflow. Inputs and their defaults are documented at the top of
 each file.
