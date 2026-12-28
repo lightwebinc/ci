@@ -25,9 +25,12 @@ on:
         type: string
         default: 1.38.0
       collections:
-        description: ansible-galaxy collection specs, space separated
+        description: >-
+          ansible-galaxy collection install arguments, space separated. The default
+          installs from GitHub release tags, never galaxy.ansible.com; --no-deps keeps
+          the resolver off Galaxy and --force replaces copies a persistent runner kept.
         type: string
-        default: "community.general>=10.0 ansible.posix>=2.0"
+        default: "--force --no-deps git+https://github.com/ansible-collections/community.general.git,14.1.0 git+https://github.com/ansible-collections/ansible.posix.git,2.2.2 git+https://github.com/ansible-collections/community.library_inventory_filtering.git,1.1.5"
 
 permissions:
   contents: read
