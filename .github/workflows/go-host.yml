@@ -145,7 +145,10 @@ jobs:
           RACE: ${{ inputs.race && '-race' || '' }}
           BUILD_TAGS: ${{ inputs.build-tags }}
           TEST_TIMEOUT: ${{ inputs.test-timeout }}
-        run: go test ${RACE:+"$RACE"} -timeout "$TEST_TIMEOUT" -tags "$BUILD_TAGS" ./...
+        # -count=1: every test runs on every job. A restored Go cache would
+        # otherwise report unchanged packages as "(cached)" without running
+        # them, which hides a flaky test.
+        run: go test ${RACE:+"$RACE"} -count=1 -timeout "$TEST_TIMEOUT" -tags "$BUILD_TAGS" ./...
       - name: third-party licenses are current
         if: inputs.licences-check && matrix.goos == 'linux'
         run: python3 scripts/gen-third-party-licenses.py . --check
